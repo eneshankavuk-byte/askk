@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Özel Bir Mesaj ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --ana-renk: #ff4d94;
+            --arka-plan: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--arka-plan);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* Hareketli Arka Plan Kalpleri */
+        .bg-heart {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 6s linear infinite;
+            filter: drop-shadow(0 0 5px rgba(255,192,203,0.8));
+            z-index: 1;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0.5); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translateY(-20vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            padding: 50px;
+            border-radius: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            z-index: 10;
+            max-width: 400px;
+            width: 90%;
+            transition: all 0.5s ease;
+        }
+
+        h1 {
+            color: #d81b60;
+            font-size: 28px;
+            margin-bottom: 40px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 150px; /* Büyüme alanı için */
+        }
+
+        button {
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #evetBtn {
+            background: var(--ana-renk);
+            color: white;
+            padding: 15px 40px;
+            font-size: 18px;
+        }
+
+        #evetBtn:hover {
+            transform: scale(1.1);
+            background: #ff1a75;
+        }
+
+        #hayirBtn {
+            background: #fff;
+            color: #888;
+            padding: 10px 25px;
+            font-size: 16px;
+        }
+
+        #finalMessage {
+            display: none;
+            font-size: 45px;
+            color: #d81b60;
+            font-weight: 900;
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="heartsContainer"></div>
+
+    <div class="card" id="mainCard">
+        <h1 id="soruText">Hayatımın geri kalanında yanımda olur musun? ❤️</h1>
+        <div class="btn-group">
+            <button id="evetBtn">EVET</button>
+            <button id="hayirBtn">Hayır</button>
+        </div>
+        <div id="finalMessage">YAŞASIN! ❤️✨</div>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const evetBtn = document.getElementById('evetBtn');
+        const hayirBtn = document.getElementById('hayirBtn');
+        const finalMessage = document.getElementById('finalMessage');
+        const soruText = document.getElementById('soruText');
+        const btnGroup = document.querySelector('.btn-group');
+        const music = document.getElementById('bgMusic');
+
+        let evetScale = 1;
+        let hayirScale = 1;
+
+        // Arka plan kalp yağmuru
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('bg-heart');
+            heart.innerHTML = ['❤️','💖','💗','🌸'][Math.floor(Math.random()*4)];
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+            heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+            document.getElementById('heartsContainer').appendChild(heart);
+            setTimeout(() => heart.remove(), 6000);
+        }
+        setInterval(createHeart, 250);
+
+        // Hayır butonuna basıldığında
+        hayirBtn.addEventListener('click', () => {
+            evetScale += 0.5;
+            hayirScale -= 0.15;
+            
+            evetBtn.style.transform = `scale(${evetScale})`;
+            hayirBtn.style.transform = `scale(${Math.max(hayirScale, 0.2)})`;
+            hayirBtn.style.opacity = Math.max(hayirScale, 0.3);
+            
+            // Hayır butonu çok küçülünce yer değiştirsin (şaka amaçlı)
+            if(hayirScale < 0.5) {
+                hayirBtn.style.position = "absolute";
+                hayirBtn.style.top = Math.random() * 80 + "vh";
+                hayirBtn.style.left = Math.random() * 80 + "vw";
+            }
+        });
+
+        // Evet butonuna basıldığında
+        evetBtn.addEventListener('click', () => {
+            soruText.style.display = 'none';
+            btnGroup.style.display = 'none';
+            finalMessage.style.display = 'block';
+            music.play();
+
+            // Ultra konfeti efekti
+            const duration = 10 * 1000;
+            const animationEnd = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff4d94', '#ffffff', '#ff1a75']
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff4d94', '#ffffff', '#ff1a75']
+                });
+
+                if (Date.now() < animationEnd) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+            
+            // Arka planı tamamen kalp doldur
+            setInterval(createHeart, 50);
+        });
+    </script>
+</body>
+</html>
